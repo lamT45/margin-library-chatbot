@@ -3,5 +3,6 @@
   "borrow": ["How do I borrow a book","Can I check out a book","What do I need to borrow","How many books can I borrow","I want to take a book home","How does borrowing work"],
   "renew": ["Can I renew my book","How do I extend my loan","I need more time with this book","Can I renew a borrowed item","My loan is due soon can I renew","How many times can I renew"],
   "fees": ["What are the late fees","How much is the overdue fine","I have a fine to pay","Do you charge for late books","What is the penalty for overdue items","How can I pay my library fees"],
-  "location": ["Where is the library","What is your address","How do I find the library","Which street is the library on","Give me directions to the library","Where are you located"]
+  "location": ["Where is the library","What is your address","How do I find the library","Which street is the library on","Give me directions to the library","Where are you located"],
+  "greeting": ["Hello","Hi","Hey there","Good morning","Good afternoon","Hello how are you"]
 }

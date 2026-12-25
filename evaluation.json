@@ -1,6 +1,6 @@
 {
-  "test_count": 10,
-  "accuracy": 0.9,
+  "test_count": 12,
+  "accuracy": 1.0,
   "results": [
     {
       "text": "What time does the library open",
@@ -20,7 +20,7 @@
     {
       "text": "What is the process to borrow books",
       "actual": "borrow",
-      "predicted": "location"
+      "predicted": "borrow"
     },
     {
       "text": "Is it possible to extend my loan",
@@ -51,6 +51,16 @@
       "text": "Can you give directions to the library",
       "actual": "location",
       "predicted": "location"
+    },
+    {
+      "text": "Hi there",
+      "actual": "greeting",
+      "predicted": "greeting"
+    },
+    {
+      "text": "Good morning to you",
+      "actual": "greeting",
+      "predicted": "greeting"
     }
   ]
 }

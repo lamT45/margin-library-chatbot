@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- TEMPLATE_REDIRECT_START -->
+<script>if(location.protocol==="file:" && location.pathname.toLowerCase().endsWith("/template.html"))location.replace("./demo.html");</script>
+<!-- TEMPLATE_REDIRECT_END -->
 <title>Margin — Library assistant</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eee9db;color:#252c29;font:16px/1.5 system-ui,sans-serif}
@@ -46,6 +49,7 @@ const answers={
  borrow:"Bring your library card to borrow up to five books for three weeks.",
  renew:"You can renew a book once at the desk if nobody is waiting for it.",
  fees:"Late books incur a fictional fee of 0.10 per day. Ask at the desk for payment options.",
+ greeting:"Hello! I can help with opening hours, borrowing, renewals, fees and directions. What would you like to know?",
  location:"The fictional library is at 12 Reading Street, beside the town square."
 };
 const prompts=["When do you open?","How do I borrow a book?","Can I renew my loan?","What are the late fees?","Where is the library?"];
@@ -71,6 +75,6 @@ function send(text){
  else add("bot",answers[p.label],"Margin · "+p.label+" · "+(100*p.score).toFixed(0)+"% model score");
 }
 for(const q of prompts){const b=document.createElement("button");b.className="prompt";b.textContent=q;b.onclick=()=>send(q);document.getElementById("prompts").append(b)}
-document.getElementById("form").onsubmit=e=>{e.preventDefault();send(input.value);input.value=""};
+document.getElementById("form").onsubmit=e=>{e.preventDefault();send(input.value);input.value="";input.focus()};
 add("bot","Welcome. What would you like to know about the library?","Margin");
 </script></body></html>

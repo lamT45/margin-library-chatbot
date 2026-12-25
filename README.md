@@ -13,7 +13,9 @@ python train.py
 python build.py
 ```
 
-Training uses the Python standard library and a fixed random seed. `data.json` contains 30 authored training examples and `test.json` contains 10 held-out examples. `evaluation.json` records predictions and accuracy. This small test set is illustrative and cannot establish real-world performance. Scores are uncalibrated and the fallback threshold is heuristic.
+Training uses the Python standard library and a fixed random seed. `data.json` contains 36 authored training examples and `test.json` contains 12 held-out examples. `evaluation.json` records predictions and accuracy. This small test set is illustrative and cannot establish real-world performance. Scores are uncalibrated and the fallback threshold is heuristic.
+
+For browser interaction checks, run `node test_demo.cjs`. Open `demo.html` for the working chat. Opening `template.html` locally redirects to the generated demo.
 
 ## Files
 
