@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin — Library assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee9db;color:#252c29;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:0 32px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #777d71;padding:22px 0}
+.brand{font:italic 34px Georgia,serif;letter-spacing:-2px}.edition,.label{font:600 11px/1.4 Consolas,monospace;letter-spacing:1.5px;text-transform:uppercase}
+.hero{display:grid;grid-template-columns:1fr 170px;align-items:center;padding:35px 0;border-bottom:1px solid #777d71}
+h1{font:normal clamp(38px,6vw,72px)/1 Georgia,serif;letter-spacing:-.065em;margin:10px 0 14px}
+p{margin:0;color:#515a51}.label{color:#984025}
+.books{height:120px;display:flex;align-items:end;gap:5px;justify-content:center;border-bottom:2px solid #252c29}
+.books i{display:block;width:25px;background:#466451;border:1px solid #252c29;height:90px}
+.books i:nth-child(2){height:110px;background:#ac5034}.books i:nth-child(3){height:98px;background:#cfb474}.books i:nth-child(4){height:84px;transform:rotate(-12deg);background:#728775}
+.layout{display:grid;grid-template-columns:245px 1fr;gap:32px;padding:26px 0}
+aside{border-right:1px solid #aaa99a;padding-right:22px}h2{font:normal 27px Georgia,serif;margin:5px 0 15px;letter-spacing:-1px}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #ad5034;outline-offset:3px}
+.prompt{display:block;text-align:left;width:100%;background:none;border:0;border-bottom:1px solid #c3c2b3;color:#344c3b;padding:11px 0}
+.prompt:hover{color:#984025}.chat{background:#faf6e9;border:1px solid #989b8c;min-width:0}
+.chathead{padding:13px 18px;border-bottom:1px solid #b8baaa;display:flex;justify-content:space-between;align-items:center}
+#messages{min-height:250px;max-height:420px;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.message{max-width:90%;padding:12px 15px;background:#e6e8d9;border-left:3px solid #466451}
+.message.user{align-self:end;background:#ead9c7;border-color:#ac5034}.message p{color:#252c29;overflow-wrap:anywhere}
+.message small{display:block;color:#53604f;font:11px Consolas,monospace;margin-bottom:5px}
+form{display:flex;border-top:1px solid #b8baaa;padding:12px;gap:8px}input{min-width:0;flex:1;background:#fffdf4;border:1px solid #999d8e;padding:10px;color:#252c29}
+.send{background:#344c3b;color:#fff8e8;border:0;padding:10px 18px}.send:hover{background:#466451}
+footer{border-top:1px solid #777d71;padding:15px 0 25px;color:#515a51;font-size:13px}
+@media(max-width:700px){main{padding:0 16px}.hero{grid-template-columns:1fr 80px}.books{transform:scale(.6);transform-origin:right center}.layout{grid-template-columns:1fr;gap:15px}aside{border:0;padding:0}.prompt{display:inline-block;width:auto;margin-right:12px}}
+</style>
+</head>
+<body><main>
+<header><span class="brand">Margin</span><span class="edition">Library desk / NLP lab</span></header>
+<section class="hero"><div><div class="label">Conversational interface</div><h1>Ask the library.</h1><p>A local neural intent classifier guides visitors to five library services.</p></div>
+<div class="books" aria-hidden="true"><i></i><i></i><i></i><i></i></div></section>
+<div class="layout"><aside><div class="label">Quick questions</div><h2>Explore</h2><div id="prompts"></div></aside>
+<section class="chat"><div class="chathead"><span class="edition">Conversation</span><span class="label">Local model</span></div>
+<div id="messages" role="log" aria-live="polite"></div>
+<form id="form"><input id="input" aria-label="Your question" placeholder="Ask a library question…" maxlength="300" required><button class="send">Send →</button></form></section></div>
+<footer>Fictional library · Prototype responses are predefined. The model predicts intent from English words.</footer>
+</main>
+<script>
+const model=MODEL_PLACEHOLDER;
+const answers={
+ hours:"The library opens Monday–Friday 9–18 and Saturday 10–14. It is closed Sunday.",
+ borrow:"Bring your library card to borrow up to five books for three weeks.",
+ renew:"You can renew a book once at the desk if nobody is waiting for it.",
+ fees:"Late books incur a fictional fee of 0.10 per day. Ask at the desk for payment options.",
+ location:"The fictional library is at 12 Reading Street, beside the town square."
+};
+const prompts=["When do you open?","How do I borrow a book?","Can I renew my loan?","What are the late fees?","Where is the library?"];
+const log=document.getElementById("messages"), input=document.getElementById("input");
+function add(role,text,detail){
+ const box=document.createElement("div");box.className="message "+role;
+ const small=document.createElement("small");small.textContent=detail;
+ const p=document.createElement("p");p.textContent=text;box.append(small,p);log.append(box);log.scrollTop=log.scrollHeight;
+}
+function predict(text){
+ const words=new Set(text.toLowerCase().match(/[a-z]+/g)||[]);
+ const indices=model.vocab.map((w,i)=>words.has(w)?i:-1).filter(i=>i>=0);
+ const hidden=model.w1.map((row,k)=>Math.tanh(model.b1[k]+indices.reduce((s,i)=>s+row[i],0)));
+ const logits=model.w2.map((row,k)=>model.b2[k]+row.reduce((s,w,i)=>s+w*hidden[i],0));
+ const exp=logits.map(x=>Math.exp(x-Math.max(...logits))), sum=exp.reduce((a,b)=>a+b,0);
+ const scores=exp.map(x=>x/sum), best=scores.indexOf(Math.max(...scores));
+ return {label:model.labels[best],score:scores[best],known:indices.length};
+}
+function send(text){
+ if(!text.trim())return;
+ add("user",text,"You");const p=predict(text);
+ if(!p.known||p.score<.65)add("bot","I’m unsure. Try asking about hours, borrowing, renewals, fees or location.","Margin · Needs clarification");
+ else add("bot",answers[p.label],"Margin · "+p.label+" · "+(100*p.score).toFixed(0)+"% model score");
+}
+for(const q of prompts){const b=document.createElement("button");b.className="prompt";b.textContent=q;b.onclick=()=>send(q);document.getElementById("prompts").append(b)}
+document.getElementById("form").onsubmit=e=>{e.preventDefault();send(input.value);input.value=""};
+add("bot","Welcome. What would you like to know about the library?","Margin");
+</script></body></html>

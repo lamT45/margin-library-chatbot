@@ -1,0 +1,7 @@
+{
+  "hours": ["What time does the library open","Are the opening hours different on weekends"],
+  "borrow": ["How many items can I check out","What is the process to borrow books"],
+  "renew": ["Is it possible to extend my loan","I want to renew my loan"],
+  "fees": ["How do I pay an overdue fine","What is the late fee per day"],
+  "location": ["What street is your address on","Can you give directions to the library"]
+}
